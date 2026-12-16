@@ -30,15 +30,19 @@ Open a label or artist page on Bandcamp: the extension checks the releases in th
 
 ## Install
 
-Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/nekcanfceghgbgnadefjelomdkgkgoml).
+**Chrome**: install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/nekcanfceghgbgnadefjelomdkgkgoml).
 
-To try the code in this repository, load it unpacked:
+**Firefox** (140 or later, on desktop): download `free-download-finder-for-bandcamp-<version>-firefox.zip` from the [releases](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick the zip. Firefox removes temporary add-ons when it closes. If nothing shows up on Bandcamp, open `about:addons`, then the extension's **Permissions**, and allow access to `bandcamp.com`.
+
+To try the code in this repository in Chrome, load it unpacked:
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and pick this folder.
 3. Open a label page, like `https://<label>.bandcamp.com/music`.
 
 After an update, click the reload icon on the extension's card, then reload the Bandcamp tab.
+
+In Firefox, run `npm run zip` and load `free-download-finder-for-bandcamp-firefox.zip` as above.
 
 ## Good to know
 
@@ -55,9 +59,10 @@ Every Bandcamp album and track page carries its sale data as JSON in a `data-tra
 <summary>Project layout</summary>
 
 ```
-manifest.json
+manifest.json           Chrome's; scripts/firefox.js makes Firefox's from it
 js/
-  bg.js                 service worker entry: routes the content script's messages
+  bg.js                 service worker entry (a background script in Firefox):
+                        routes the content script's messages
   content.js            content script entry: imports js/content/main.js
   shared/verdict.js     what a release page says about its price; release URLs
   worker/
@@ -84,7 +89,8 @@ icons/
 store/
   screenshots/          Chrome Web Store screenshots, 1280x800
   promo/                promo tiles (src/*.html -> npm run promo)
-  listing.md            what to paste in each field of the store listing
+  listing.md            what to paste in each field of the Chrome listing
+  firefox.md            the same for addons.mozilla.org
 ```
 
 Content scripts can't be ES modules, so `js/content.js` loads `js/content/main.js` with a dynamic `import()`. That's why `js/content/` and `js/shared/` are `web_accessible_resources`; a test checks that every imported module is listed.
@@ -99,7 +105,7 @@ npm test        # unit tests (node:test)
 npm run lint    # Biome
 npm run icons   # icons/src/*.svg -> icons/*.png, with headless Chrome
 npm run promo   # store promo tiles, with headless Chrome and ffmpeg
-npm run zip     # the package the store gets (the release workflow builds it)
+npm run zip     # the Chrome and Firefox packages (the release workflow builds them)
 ```
 
 Store screenshots are taken by hand, because Bandcamp blocks automated browsers. In Chrome, with the extension loaded: DevTools, device toolbar at 1280x800 (any DPR), then **Capture screenshot**. Cover anything personal (your Bandcamp avatar, top right), then turn the capture into the store's format (1280x800, 24-bit PNG without alpha; a test checks it):
@@ -110,7 +116,7 @@ sh scripts/store-shot.sh ~/Downloads/capture.png 2-bands-on-covers.png
 
 ## Publishing a version
 
-A version tag publishes the extension. On `v1.2.0`, the [Release workflow](.github/workflows/release.yml) checks that the tag matches `manifest.json` and is on `master`, runs the tests and the lint, builds the zip with `npm run zip`, uploads it to the Chrome Web Store and submits it for review:
+A version tag publishes the extension. On `v1.2.0`, the [Release workflow](.github/workflows/release.yml) checks that the tag matches `manifest.json` and is on `master`, runs the tests and the lint, builds the Chrome and Firefox zips with `npm run zip`, uploads the Chrome one to the Chrome Web Store and submits it for review. It also creates the tag's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases), with both zips and their hashes:
 
 ```bash
 npm run release -- patch   # 1.1.0 -> 1.1.1; or minor, major, or an exact version like 1.2.0
@@ -122,13 +128,15 @@ git push --atomic --follow-tags
 
 `npm run release` only runs on a clean `master`, up to date with GitHub's. It runs the tests and the lint, sets the version in `package.json`, `package-lock.json` and `manifest.json`, commits "Release 1.1.1" and tags `v1.1.1`. `--atomic` pushes `master` and the tag together or not at all, so a tag can't go up on its own. Pushing the tag starts the workflow (Actions tab); the review status is then in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Because the extension reads `*.bandcamp.com`, a review often takes a few days.
 
-To run it again, say after fixing the setup: **Actions**, **Release**, **Run workflow**, with the tag picked under **Use workflow from**. A version that's already submitted is left alone, so a second run is harmless. Tick **Dry run** (on `master` or a tag) to only build and check the credentials: it reads the store status, says what a real run would do, and uploads nothing.
+To run it again, say after fixing the setup: **Actions**, **Release**, **Run workflow**, with the tag picked under **Use workflow from**. A version that's already submitted is left alone, and so is an existing GitHub release, so a second run is harmless. Tick **Dry run** (on `master` or a tag) to only build and check the credentials: it reads the store status, says what a real run would do, and uploads nothing.
 
 Good to know:
 
 - While a version is in review, the next one waits: the workflow stops and says so. Wait for the review, or cancel it in the dashboard, then run the workflow again from the tag.
 - The API publishes with the visibility already set. After changing the visibility in the dashboard, publish once by hand there, or the API refuses.
 - The store listing (text, screenshots, privacy) is still edited in the dashboard; the API only sends packages.
+- The GitHub release doesn't wait for the Chrome Web Store: it's created even when the store refuses the version.
+- Firefox: upload the release's Firefox zip by hand to [addons.mozilla.org](https://addons.mozilla.org/developers/). [store/firefox.md](store/firefox.md) has what to fill in.
 
 ### One-time setup
 
