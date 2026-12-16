@@ -13,6 +13,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+// Names the add-on for good: another ID would be another add-on, and installed
+// copies would stop updating.
+export const ADDON_ID = "free-download-finder-for-bandcamp@alexandrebedel";
+
 // Firefox has no extension service workers: the same module runs as a
 // background script. 140 is the first version that reads
 // data_collection_permissions, which addons.mozilla.org asks for.
@@ -24,9 +28,7 @@ export function firefoxManifest(manifest) {
 		background: { scripts: [script], ...background },
 		browser_specific_settings: {
 			gecko: {
-				// Names the add-on for good: another ID would be another add-on, and
-				// installed copies would stop updating.
-				id: "free-download-finder-for-bandcamp@alexandrebedel",
+				id: ADDON_ID,
 				strict_min_version: "140.0",
 				data_collection_permissions: { required: ["none"] },
 			},
