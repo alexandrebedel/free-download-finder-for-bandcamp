@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { plan, release, StoreError, storeClient } from "../scripts/publish.js";
+import { plan, release, storeClient } from "../scripts/publish.js";
+import { StoreError } from "../scripts/store.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = "https://chromewebstore.googleapis.com";
