@@ -1,6 +1,10 @@
 # addons.mozilla.org listing
 
-What to fill in on the [Developer Hub](https://addons.mozilla.org/developers/) to submit the extension as a listed add-on. Texts and screenshots shared with the Chrome Web Store are in the [Chrome listing](listing.md).
+What to fill in on the [Developer Hub](https://addons.mozilla.org/en-US/developers/) to submit the extension as a listed add-on. Texts and screenshots shared with the Chrome Web Store are in the [Chrome listing](listing.md).
+
+This is for the first version, submitted by hand. The release workflow sends the next ones.
+
+Use the Developer Hub in English (`/en-US/` in the address): the language it's in during the first submission becomes the listing's main language, and the texts are in English.
 
 ## Upload
 
@@ -32,17 +36,7 @@ The add-on ID is `free-download-finder-for-bandcamp@alexandrebedel` (in `scripts
 | License | ISC License (as in `package.json`) |
 | Privacy policy | Tick it and paste [PRIVACY.md](../PRIVACY.md) |
 
-**Notes to reviewers**
-
-```
-No build step: the package holds the repository's js/, css/ and icons/*.png as they are, unminified, with no third-party library. Only manifest.json differs from the repository's: scripts/firefox.js adds browser_specific_settings and the author, and declares js/bg.js as a background script instead of a service worker. `npm run zip` builds the package.
-
-The dynamic import in js/content.js loads js/content/main.js from the package, through runtime.getURL, because content scripts can't be ES modules. No remote code is loaded.
-
-Network: the extension only fetches album and track pages on *.bandcamp.com over https, without cookies, to read their public price. No analytics, no other host. Answers are kept for 24 hours in storage.local.
-
-Testing: no account needed. Open the music page of a label or an artist on Bandcamp (an address like https://<label>.bandcamp.com/music). Covers are checked in the background: free releases get a green band, and a list of them shows above the grid.
-```
+**Notes to reviewers**: paste [firefox-reviewers.txt](firefox-reviewers.txt). The release workflow sends the same file with each new version, so keep it up to date.
 
 ## Images
 
@@ -55,4 +49,6 @@ After the submission, in **Edit Product Page**:
 
 ## New versions
 
-Once the version's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases) is there, upload its Firefox zip from the add-on's page (**Upload New Version**). Listed users get the update automatically once it's approved.
+The release workflow uploads the Firefox zip, with the notes to reviewers and a link to the GitHub release as release notes (README, [Publishing a version](../README.md#publishing-a-version)). Users get the update automatically once it's approved.
+
+By hand, if needed: take the Firefox zip from the version's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases) and upload it from the add-on's page (**Upload New Version**). The workflow leaves a version that's already there alone.
