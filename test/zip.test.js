@@ -12,9 +12,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { firefoxManifest } from "../scripts/firefox.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const zipName = "free-download-finder-for-bandcamp.zip";
+const firefoxZipName = "free-download-finder-for-bandcamp-firefox.zip";
 
 // Without the npm_* variables of the `npm test` running this file, nor the
 // ones Info-ZIP reads extra options from (the release workflow once set ZIP).
@@ -33,7 +35,14 @@ let manifest;
 
 before(() => {
 	dir = mkdtempSync(join(tmpdir(), "zip-"));
-	for (const path of ["package.json", "manifest.json", "js", "css", "icons"]) {
+	for (const path of [
+		"package.json",
+		"manifest.json",
+		"js",
+		"css",
+		"icons",
+		"scripts",
+	]) {
 		cpSync(join(root, path), join(dir, path), {
 			recursive: true,
 			filter: (src) => !src.endsWith(".DS_Store"),
@@ -43,16 +52,27 @@ before(() => {
 		writeFileSync(join(dir, path), "");
 	}
 	execFileSync("npm", ["run", "--silent", "zip"], { cwd: dir, env });
-	entries = execFileSync("unzip", ["-Z1", join(dir, zipName)], {
+	entries = entriesOf(zipName);
+	manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+});
+
+after(() => dir && rmSync(dir, { recursive: true, force: true }));
+
+function entriesOf(zip) {
+	return execFileSync("unzip", ["-Z1", join(dir, zip)], {
 		encoding: "utf8",
 		env,
 	})
 		.split("\n")
 		.filter((entry) => entry && !entry.endsWith("/"));
-	manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
-});
+}
 
-after(() => dir && rmSync(dir, { recursive: true, force: true }));
+function readEntry(zip, entry) {
+	return execFileSync("unzip", ["-p", join(dir, zip), entry], {
+		encoding: "buffer",
+		env,
+	});
+}
 
 function filesUnder(path) {
 	return readdirSync(join(root, path), { recursive: true, withFileTypes: true })
@@ -111,13 +131,40 @@ test("every module the zipped scripts load is in the zip", () => {
 });
 
 test("the zipped manifest is the repo's", () => {
-	const zipped = execFileSync(
-		"unzip",
-		["-p", join(dir, zipName), "manifest.json"],
-		{
-			encoding: "utf8",
-			env,
-		},
+	assert.deepEqual(
+		readEntry(zipName, "manifest.json"),
+		readFileSync(join(root, "manifest.json")),
 	);
-	assert.equal(zipped, readFileSync(join(root, "manifest.json"), "utf8"));
+});
+
+test("the Firefox zip is the Chrome one with Firefox's manifest", () => {
+	assert.deepEqual(entriesOf(firefoxZipName).sort(), [...entries].sort());
+	for (const entry of entries.filter((e) => e !== "manifest.json")) {
+		assert.deepEqual(
+			readEntry(firefoxZipName, entry),
+			readEntry(zipName, entry),
+			entry,
+		);
+	}
+	assert.deepEqual(
+		JSON.parse(readEntry(firefoxZipName, "manifest.json")),
+		firefoxManifest(manifest),
+	);
+});
+
+test("Firefox's manifest only changes what Firefox needs", () => {
+	const { author, background, browser_specific_settings, ...rest } =
+		firefoxManifest(manifest);
+	const { background: chromeBackground, ...chromeRest } = manifest;
+	assert.deepEqual(rest, chromeRest);
+	assert.ok(author);
+	assert.deepEqual(background, {
+		scripts: [chromeBackground.service_worker],
+		type: "module",
+	});
+	// Changing the ID would cut installed copies off from updates.
+	assert.equal(
+		browser_specific_settings.gecko.id,
+		"free-download-finder-for-bandcamp@alexandrebedel",
+	);
 });

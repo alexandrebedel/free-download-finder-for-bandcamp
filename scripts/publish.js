@@ -5,16 +5,13 @@
 // release workflow gets one for a service account), CWS_PUBLISHER_ID and
 // CWS_EXTENSION_ID. --dry-run only reads the item's status: it checks the
 // credentials, says what a real run would do, and changes nothing.
-import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { callApi, checkedManifest, StoreError } from "./store.js";
 import { compareVersions } from "./version.js";
 
 const API = "https://chromewebstore.googleapis.com";
-
-// A refusal from the store, or a state the release can't go on from.
-export class StoreError extends Error {}
 
 // The API calls for one item. A call that gets no answer within `timeout` ms
 // (`uploadTimeout` for the upload) fails. `fetch` is there for the tests.
@@ -28,41 +25,18 @@ export function storeClient({
 }) {
 	const item = `publishers/${publisherId}/items/${itemId}`;
 
-	async function call(method, url, { body, type, limit = timeout } = {}) {
+	function call(method, url, { body, type, limit = timeout } = {}) {
 		const headers = { Authorization: `Bearer ${token}` };
 		if (type) headers["Content-Type"] = type;
-		const what = `${method} ${url.slice(url.lastIndexOf(":") + 1)}`;
-		let response;
-		let text;
-		try {
-			response = await fetch(url, {
-				method,
-				headers,
-				body,
-				signal: AbortSignal.timeout(limit),
-			});
-			text = await response.text();
-		} catch (error) {
-			if (error?.name === "TimeoutError") {
-				throw new StoreError(
-					`Chrome Web Store API, ${what}: no answer after ${limit / 1000} s.`,
-				);
-			}
-			if (error instanceof TypeError) {
-				const cause = error.cause?.message ?? error.cause ?? "";
-				throw new StoreError(
-					`Chrome Web Store API, ${what}: ${error.message}${cause ? ` (${cause})` : ""}`,
-				);
-			}
-			throw error;
-		}
-		let data = {};
-		try {
-			data = text ? JSON.parse(text) : {};
-		} catch {}
-		if (!response.ok)
-			throw new StoreError(apiError(response.status, data, text));
-		return data;
+		return callApi(url, {
+			name: `Chrome Web Store API, ${method} ${url.slice(url.lastIndexOf(":") + 1)}`,
+			limit,
+			refusal: apiError,
+			fetch,
+			method,
+			headers,
+			body,
+		});
 	}
 
 	return {
@@ -242,43 +216,13 @@ async function main(args) {
 		process.exitCode = 1;
 		return;
 	}
-	const { version } = JSON.parse(
-		readFileSync(new URL("../manifest.json", import.meta.url), "utf8"),
-	);
-	// The store reads the version from the package, and only says so on a
-	// quick upload: check the zip's manifest before sending anything.
-	let zipped;
-	try {
-		zipped = JSON.parse(
-			execFileSync("unzip", ["-p", zipPath, "manifest.json"], {
-				encoding: "utf8",
-				stdio: ["ignore", "pipe", "pipe"],
-				// unzip reads extra options from $UNZIP and $UNZIPOPT.
-				env: Object.fromEntries(
-					Object.entries(process.env).filter(
-						([k]) => k !== "UNZIP" && k !== "UNZIPOPT",
-					),
-				),
-			}),
-		).version;
-	} catch {
-		console.error(`${zipPath}: no readable manifest.json in it.`);
-		process.exitCode = 1;
-		return;
-	}
-	if (zipped !== version) {
-		console.error(
-			`${zipPath} holds version ${zipped}, and manifest.json says ${version}.`,
-		);
-		process.exitCode = 1;
-		return;
-	}
 	const client = storeClient({
 		token: process.env.CWS_ACCESS_TOKEN,
 		publisherId: process.env.CWS_PUBLISHER_ID,
 		itemId: process.env.CWS_EXTENSION_ID,
 	});
 	try {
+		const { version } = checkedManifest(zipPath);
 		const { state } = await release({
 			client,
 			zip: readFileSync(zipPath),

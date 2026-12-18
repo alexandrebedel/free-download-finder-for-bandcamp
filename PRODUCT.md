@@ -12,7 +12,7 @@ One person: the repo owner, digging for music on Bandcamp. They browse label and
 
 ## Product Purpose
 
-A Chrome extension (Manifest V3) that checks every release tile on a Bandcamp label or artist grid in the background and marks the covers of free releases with a band. Success means the owner can scan a label's whole catalogue and see the free releases at a glance, without clicking on anything.
+A Chrome and Firefox extension (Manifest V3) that checks every release tile on a Bandcamp label or artist grid in the background and marks the covers of free releases with a band. Success means the owner can scan a label's whole catalogue and see the free releases at a glance, without clicking on anything.
 
 ## Positioning
 

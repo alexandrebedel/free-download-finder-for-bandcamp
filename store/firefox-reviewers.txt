@@ -1,0 +1,7 @@
+No build step: the package holds the repository's js/, css/ and icons/*.png as they are, unminified, with no third-party library. Only manifest.json differs from the repository's: scripts/firefox.js adds browser_specific_settings and the author, and declares js/bg.js as a background script instead of a service worker. `npm run zip` builds the package.
+
+The dynamic import in js/content.js loads js/content/main.js from the package, through runtime.getURL, because content scripts can't be ES modules. No remote code is loaded.
+
+Network: the extension only fetches album and track pages on *.bandcamp.com over https, without cookies, to read their public price. No analytics, no other host. Answers are kept for 24 hours in storage.local.
+
+Testing: no account needed. Open the music page of a label or an artist on Bandcamp (an address like https://<label>.bandcamp.com/music). Covers are checked in the background: free releases get a green band, and a list of them shows above the grid.
