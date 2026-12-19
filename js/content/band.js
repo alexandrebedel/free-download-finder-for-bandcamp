@@ -1,4 +1,4 @@
-// The green band across the foot of a free cover (styles: css/band.css).
+// The band across the foot of a free cover (styles: css/band.css).
 
 // What the band and its tooltip say: a short detail for the band, a short
 // count for small covers (a bare "FREE" would misstate a paid release with

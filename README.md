@@ -14,12 +14,12 @@
 
 ## Highlights
 
-- **The answer on the cover.** Each free release gets a green band on its cover that says how it's free: name your price, with email, or 2 of 5 tracks on a paid release that gives some away.
+- **The answer on the cover.** Each free release gets a band on its cover, in the label's colours, that says how it's free: name your price, with email, or 2 of 5 tracks on a paid release that gives some away.
 - **The free list.** A strip above the grid lists the free releases in page order as they're found, with how much of the grid is checked. It takes the label's own colours, so it sits in the page.
 - **Free only.** One click hides the releases known to be paid.
 - **Big labels too.** Up to 100 releases are checked in full. On bigger labels, the covers you look at are checked, and **Check the other N** does the rest at a pace Bandcamp accepts.
 - **A count on the toolbar.** The extension's icon shows how many free releases the tab has.
-- **Light on Bandcamp.** Covers on screen first, a few requests at a time, a pause when Bandcamp asks for one, answers kept for 24 hours, and no work at all on album, track or fan pages.
+- **Light on Bandcamp.** Covers on screen first, a few requests at a time, a pause when Bandcamp rate-limits (the strip counts it down), answers kept for 24 hours, and no work at all on album, track or fan pages.
 
 See [all features](docs/features.md).
 

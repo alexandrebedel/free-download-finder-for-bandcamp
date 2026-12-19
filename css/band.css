@@ -29,7 +29,7 @@
 }
 
 [data-bff="pending"] .bff-art::after {
-	background: rgb(4 21 11 / 0.35);
+	background: color-mix(in srgb, var(--bff-on-accent) 35%, transparent);
 }
 
 [data-bff="pending"].bff-near .bff-art::before {
@@ -39,7 +39,7 @@
 	background: linear-gradient(
 		90deg,
 		transparent,
-		var(--bff-sticker) 50%,
+		var(--bff-accent) 50%,
 		transparent
 	);
 	transform: translateX(-100%);
@@ -68,12 +68,12 @@
 	height: var(--bff-band-h);
 	padding: 0 8px;
 
-	background: var(--bff-sticker);
-	color: var(--bff-ink);
+	background: var(--bff-accent);
+	color: var(--bff-on-accent);
 	/* Hairline that lifts the band off busy artwork, plus a soft fall-off. */
 	box-shadow:
-		0 -1px 0 rgb(4 21 11 / 0.3),
-		0 -4px 12px -6px rgb(4 21 11 / 0.55);
+		0 -1px 0 rgb(0 0 0 / 0.3),
+		0 -4px 12px -6px rgb(0 0 0 / 0.55);
 
 	/* Bandcamp's own face, whatever the label theme sets. */
 	font-family: inherit;
@@ -114,21 +114,21 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	font-weight: 500;
-	color: var(--bff-ink-soft);
+	color: var(--bff-on-accent-soft);
 }
 
-/* Paid release that gives some tracks away: same band, dark sleeve. */
+/* Paid release that gives some tracks away: same band, inverted. */
 .bff-badge--partial {
-	background: var(--bff-sleeve);
-	color: var(--bff-sticker);
+	background: var(--bff-shade);
+	color: var(--bff-accent);
 	box-shadow:
-		0 -1px 0 rgb(62 224 127 / 0.45),
+		0 -1px 0 color-mix(in srgb, var(--bff-accent) 45%, transparent),
 		0 -4px 12px -6px rgb(0 0 0 / 0.6);
 }
 
 .bff-badge--partial .bff-badge__detail,
 .bff-badge__short {
-	color: var(--bff-sleeve-text);
+	color: var(--bff-shade-text);
 }
 
 .bff-badge__short {
@@ -154,8 +154,8 @@
 [data-bff="unknown"] .bff-art::after {
 	background: repeating-linear-gradient(
 		90deg,
-		var(--bff-sleeve-text) 0 6px,
-		var(--bff-sleeve) 6px 10px
+		var(--bff-shade-text) 0 6px,
+		var(--bff-shade) 6px 10px
 	);
 }
 
@@ -169,6 +169,6 @@
 	}
 
 	[data-bff="pending"] .bff-art::after {
-		background: rgb(62 224 127 / 0.5);
+		background: color-mix(in srgb, var(--bff-accent) 50%, transparent);
 	}
 }

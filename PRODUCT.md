@@ -29,7 +29,7 @@ Bandcamp only shows the price on each release's own page. The extension reads ea
 
 - Verdicts: **free** (`minimum_price` is 0, which Bandcamp shows as "name your price"; may require an email), **partial** (paid release with some individually free tracks), **paid**, **unknown** (page could not be read).
 - Paid releases are left exactly as Bandcamp shows them by default: the extension adds to free tiles and does not dim, hide or restyle anything else (owner's decision). Hiding them is opt-in, per page, through the free list's "Free only" button.
-- A strip above the grid lists the free releases in page order, with scan progress; it only appears when there is at least one. It wears the label's theme colours (owner's decision, 2026-12-19), falling back to its dark sleeve when the page has no readable theme; the green FREE tag and cover feet stay, as the extension's signal.
+- A strip above the grid lists the free releases in page order, with scan progress; it only appears when there is at least one. It wears the label's theme colours, and the bands on covers, the FREE tag and the strip's cover feet take the label's link colour (owner's decisions, 2026-12-19); the green sticker on a dark sleeve is only the fallback for a page without a readable theme. When Bandcamp rate-limits a host, the strip says so with a countdown.
 - The toolbar icon shows the number of free releases on the current tab.
 - Custom-domain label sites (not on `*.bandcamp.com`) are not covered.
 

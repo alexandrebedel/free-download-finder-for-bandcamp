@@ -1,8 +1,12 @@
 /*
- * Free Download Finder for Bandcamp's visual world: a record-shop price sticker in
- * fluorescent green on a dark sleeve, set in Bandcamp's own font so it reads
- * as an annotation on the page, not a new widget. Shared by the band on the
- * covers (band.css) and the free list above the grid (free-list.css).
+ * Free Download Finder for Bandcamp's visual world: a record-shop price sticker,
+ * set in Bandcamp's own font so it reads as an annotation on the page, not a
+ * new widget. Shared by the band on the covers (band.css) and the free list
+ * above the grid (free-list.css).
+ *
+ * The sticker takes the label's colours: main.js reads the label's theme and
+ * sets them on the grid's parent (.bff-label, below). The fluorescent green on
+ * a dark sleeve is only for a page whose theme can't be read.
  */
 
 .bff-art,
@@ -15,4 +19,28 @@
 	--bff-paper: #e9f1ec;
 	--bff-band-h: 24px;
 	--bff-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* What says "free": the band, the FREE tag, the line under each cover in
+	   the strip, the progress line. */
+	--bff-accent: var(--bff-sticker);
+	--bff-on-accent: var(--bff-ink);
+	--bff-on-accent-soft: var(--bff-ink-soft);
+	/* The band of a paid release with free tracks, and the line of a failed
+	   check: the dark counterpart. */
+	--bff-shade: var(--bff-sleeve);
+	--bff-shade-text: var(--bff-sleeve-text);
+}
+
+/* --bff-label-body (behind the grid), -text, -muted (its secondary text),
+   -accent (its links, or its text when they're too faint) and -ink (what
+   reads on the accent as small text, 4.5:1 at least: the body colour, or
+   black or white) come from js/content/theme.js. The band's detail takes the
+   ink in full: a softer mix would fall under what small text needs. The
+   partial band swaps the two. */
+.bff-label :is(.bff-art, .bff-list) {
+	--bff-accent: var(--bff-label-accent);
+	--bff-on-accent: var(--bff-label-ink);
+	--bff-on-accent-soft: var(--bff-label-ink);
+	--bff-shade: var(--bff-label-ink);
+	--bff-shade-text: var(--bff-label-accent);
 }

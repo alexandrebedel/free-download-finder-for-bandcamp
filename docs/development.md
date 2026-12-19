@@ -33,7 +33,7 @@ js/
     verdicts.js         cache, then a queue per host; one read per release
     queue.js            a few at a time, on-screen covers first
     sale-page.js        reads a page up to its sale data; timeouts, retries
-    pace.js             per-host budget (burst, then spaced), pauses after a 429
+    pace.js             per-host budget (burst, then spaced), pauses after a 429 (tabs are told)
     cache.js            24 h cache in chrome.storage.local
     toolbar.js          the count on the toolbar icon
   content/
@@ -42,7 +42,7 @@ js/
     tiles.js            reads Bandcamp's grid: tiles, URLs, titles, covers
     band.js             the band on a free cover
     free-list.js        the strip above the grid
-    theme.js            the label's colours, for the strip
+    theme.js            the label's colours, for the bands and the strip
     messages.js         messages to the worker; stops when orphaned
 css/
   tokens.css            shared colours and easing
