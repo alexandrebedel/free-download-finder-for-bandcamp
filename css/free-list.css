@@ -1,18 +1,53 @@
-/* The free list above the grid. A dark sleeve, like the partial band, so it
-   reads on any label theme; it unfolds from a line at its top edge. */
+/* The free list above the grid; it unfolds from a line at its top edge.
+   Its palette: the label's own colours when main.js can read its theme
+   (.bff-label), so the strip sits in the page like Bandcamp's own blocks;
+   otherwise a dark sleeve, like the partial band, that reads on any page.
+   The FREE tag, the line under each cover and the progress line are in the
+   accent (css/tokens.css), the same signal as the bands on the grid. */
 .bff-list {
+	--bff-list-bg: var(--bff-sleeve);
+	--bff-list-text: var(--bff-paper);
+	--bff-list-muted: var(--bff-sleeve-text);
+	/* Button labels, and the outline buttons and scrollbars are drawn from. */
+	--bff-list-control: var(--bff-paper);
+	--bff-list-edge: var(--bff-sleeve-text);
+	/* Behind a cover that hasn't loaded. */
+	--bff-list-well: #1c231f;
+	--bff-list-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.55);
+
 	position: relative;
 	box-sizing: border-box;
 	margin: 0 0 24px;
 	padding: 12px 14px 14px;
-	background: var(--bff-sleeve);
-	color: var(--bff-paper);
-	box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.55);
+	background: var(--bff-list-bg);
+	color: var(--bff-list-text);
+	box-shadow: var(--bff-list-shadow);
 	font-family: inherit;
 	font-size: 13px;
 	line-height: 1.3;
 	text-align: left;
 	animation: bff-list-in 360ms var(--bff-ease-out) backwards;
+}
+
+/* On a themed page (see css/tokens.css), a faint wash of the label's text
+   colour sets the strip off the page without a shadow, as Bandcamp's own
+   blocks are flat. */
+.bff-label .bff-list {
+	--bff-list-bg: color-mix(
+		in srgb,
+		var(--bff-label-text) 6%,
+		var(--bff-label-body)
+	);
+	--bff-list-text: var(--bff-label-text);
+	--bff-list-muted: var(--bff-label-muted);
+	--bff-list-control: var(--bff-label-accent);
+	--bff-list-edge: var(--bff-label-accent);
+	--bff-list-well: color-mix(
+		in srgb,
+		var(--bff-label-text) 12%,
+		var(--bff-label-body)
+	);
+	--bff-list-shadow: none;
 }
 
 @keyframes bff-list-in {
@@ -25,8 +60,8 @@
 }
 
 .bff-list ::selection {
-	background: var(--bff-sticker);
-	color: var(--bff-ink);
+	background: var(--bff-accent);
+	color: var(--bff-on-accent);
 }
 
 .bff-list__head {
@@ -39,8 +74,8 @@
 .bff-list__tag {
 	flex: none;
 	padding: 4px 6px 3px;
-	background: var(--bff-sticker);
-	color: var(--bff-ink);
+	background: var(--bff-accent);
+	color: var(--bff-on-accent);
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 1;
@@ -54,8 +89,20 @@
 }
 
 .bff-list__status {
-	color: var(--bff-sleeve-text);
+	color: var(--bff-list-muted);
 	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* "Rate limited by Bandcamp. Resuming in 12 s.": its own line under the
+   head, in the main text colour, since the strip has stopped moving and this
+   says why. */
+.bff-list__notice {
+	margin: 8px 0 0;
+	padding: 0;
+	color: var(--bff-list-text);
+	font-size: 12px;
+	line-height: 1.3;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -70,10 +117,10 @@
 .bff-list__button {
 	flex: none;
 	padding: 6px 10px;
-	border: 1px solid rgb(169 191 177 / 0.45);
+	border: 1px solid color-mix(in srgb, var(--bff-list-edge) 45%, transparent);
 	border-radius: 2px;
 	background: transparent;
-	color: var(--bff-paper);
+	color: var(--bff-list-control);
 	font: inherit;
 	font-size: 12px;
 	font-weight: 600;
@@ -88,20 +135,20 @@
 
 /* Bandcamp underlines hovered buttons (button:hover outranks a lone class). */
 .bff-list__button:hover {
-	border-color: var(--bff-sleeve-text);
-	background: rgb(169 191 177 / 0.1);
+	border-color: var(--bff-list-edge);
+	background: color-mix(in srgb, var(--bff-list-edge) 10%, transparent);
 	text-decoration: none;
 }
 
 .bff-list__button[aria-pressed="true"] {
-	border-color: var(--bff-sticker);
-	background: var(--bff-sticker);
-	color: var(--bff-ink);
+	border-color: var(--bff-accent);
+	background: var(--bff-accent);
+	color: var(--bff-on-accent);
 }
 
 .bff-list__button:focus-visible,
 .bff-list__link:focus-visible {
-	outline: 2px solid var(--bff-sticker);
+	outline: 2px solid var(--bff-accent);
 	outline-offset: 2px;
 }
 
@@ -114,7 +161,8 @@
 	list-style: none;
 	scroll-snap-type: x proximity;
 	scrollbar-width: thin;
-	scrollbar-color: rgb(169 191 177 / 0.4) transparent;
+	scrollbar-color: color-mix(in srgb, var(--bff-list-edge) 40%, transparent)
+		transparent;
 }
 
 .bff-list__item {
@@ -139,15 +187,15 @@
 	text-decoration: none;
 }
 
-/* The cover, with the band's green foot; split in two for a paid release
-   that only gives some tracks away. */
+/* The cover, with the band's foot; split in two for a paid release that
+   only gives some tracks away. */
 .bff-list__art {
 	position: relative;
 	display: block;
 	width: 96px;
 	height: 96px;
 	overflow: hidden;
-	background: #1c231f;
+	background: var(--bff-list-well);
 }
 
 .bff-list__art img {
@@ -163,14 +211,14 @@
 	position: absolute;
 	inset: auto 0 0;
 	height: 3px;
-	background: var(--bff-sticker);
+	background: var(--bff-accent);
 }
 
 .bff-list__item--partial .bff-list__art::after {
 	background: linear-gradient(
 		90deg,
-		var(--bff-sticker) 0 50%,
-		rgb(169 191 177 / 0.35) 50%
+		var(--bff-accent) 0 50%,
+		color-mix(in srgb, var(--bff-list-muted) 35%, transparent) 50%
 	);
 }
 
@@ -185,20 +233,20 @@
 
 .bff-list__title {
 	margin-top: 7px;
-	color: var(--bff-paper);
+	color: var(--bff-list-text);
 	font-size: 12px;
 	font-weight: 600;
 }
 
 .bff-list__artist {
 	margin-top: 2px;
-	color: var(--bff-sleeve-text);
+	color: var(--bff-list-muted);
 	font-size: 11px;
 }
 
 .bff-list__detail {
 	margin-top: 3px;
-	color: var(--bff-sticker);
+	color: var(--bff-accent);
 	font-size: 11px;
 	font-weight: 500;
 }
@@ -217,7 +265,7 @@
 	position: absolute;
 	inset: auto 0 0;
 	height: 2px;
-	background: rgb(169 191 177 / 0.18);
+	background: color-mix(in srgb, var(--bff-list-muted) 18%, transparent);
 	opacity: 0;
 	transition: opacity 400ms ease-out;
 }
@@ -230,7 +278,7 @@
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: var(--bff-sticker);
+	background: var(--bff-accent);
 	transform: scaleX(var(--bff-progress, 0));
 	transform-origin: left;
 	transition: transform 300ms var(--bff-ease-out);

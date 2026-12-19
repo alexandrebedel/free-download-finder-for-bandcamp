@@ -53,7 +53,31 @@ function fakeTile(name) {
 	return tile;
 }
 
-const tiles = [fakeTile("not-checked"), fakeTile("gone"), fakeTile("redrawn")];
+// Its link is there when the tile is found, and gone, redrawn by Bandcamp,
+// by the time its check starts.
+function tileLosingItsLink(name) {
+	const tile = fakeTile(name);
+	const find = tile.querySelector;
+	let found = false;
+	tile.querySelector = (selector) => {
+		if (selector !== "a[href]") {
+			return find(selector);
+		}
+		if (found) {
+			return null;
+		}
+		found = true;
+		return find(selector);
+	};
+	return tile;
+}
+
+const tiles = [
+	fakeTile("not-checked"),
+	fakeTile("gone"),
+	fakeTile("redrawn"),
+	tileLosingItsLink("unlinked"),
+];
 const grid = { dataset: {}, querySelectorAll: () => tiles, before() {} };
 
 globalThis.document = {
@@ -76,17 +100,28 @@ globalThis.MutationObserver = class {
 	observe() {}
 	disconnect() {}
 };
-// The free list's redraw isn't under test.
-globalThis.requestAnimationFrame = () => {};
+// The free list draws at once.
+globalThis.requestAnimationFrame = (draw) => draw();
 
 // Verdict requests wait in `pending` until the test answers them; the
 // other messages land in `told`.
 const pending = new Map();
 const told = [];
+// main.js's listener for what the worker tells the tab.
+let fromWorker;
 globalThis.chrome = {
 	runtime: {
+		onMessage: {
+			addListener(listener) {
+				fromWorker = listener;
+			},
+		},
 		sendMessage: async (message) => {
 			if (message.type === "bff:verdict") {
+				if (typeof message.url !== "string") {
+					// As the worker answers anything that isn't a release.
+					return { kind: "unknown" };
+				}
 				return new Promise((resolve) => pending.set(message.url, resolve));
 			}
 			told.push(message);
@@ -95,18 +130,44 @@ globalThis.chrome = {
 	},
 };
 
+const textOf = (className) =>
+	created.find((node) => node.className === className)?.textContent;
+const notice = () => created.find((n) => n.className === "bff-list__notice");
+
+test("a cover redrawn without its link is checked, and answered unknown", async () => {
+	await import("../js/content/main.js");
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.equal(tiles[3].dataset.bff, "unknown");
+	assert.deepEqual(
+		[...pending.keys()],
+		["not-checked", "gone", "redrawn"].map(url),
+	);
+});
+
+test("a rate limit on the page's host shows in the strip, counted down", async () => {
+	const tell = (message) => fromWorker(message, {}, () => {});
+
+	tell({ type: "bff:paused", host: "other.bandcamp.com", ms: 5000 });
+	assert.equal(notice(), undefined, "another host's pause isn't shown");
+
+	tell({ type: "bff:paused", host: "label.bandcamp.com", ms: 1200 });
+	assert.equal(notice().hidden, false);
+	assert.equal(
+		textOf("bff-list__notice"),
+		"Rate limited by Bandcamp. Resuming in 2 s.",
+	);
+	assert.equal(textOf("bff-list__status"), "1 of 4 checked");
+	await new Promise((resolve) => setTimeout(resolve, 1300));
+	assert.equal(notice().hidden, true);
+	assert.equal(textOf("bff-list__status"), "1 of 4 checked");
+});
+
 test("covers Bandcamp redraws while their verdicts are pending still count", async () => {
 	const unhandled = [];
 	const onUnhandled = (reason) => unhandled.push(reason);
 	process.on("unhandledRejection", onUnhandled);
 	const [notChecked, gone, redrawn] = tiles;
 	try {
-		await import("../js/content/main.js");
-		assert.deepEqual(
-			[...pending.keys()],
-			["not-checked", "gone", "redrawn"].map(url),
-		);
-
 		notChecked.art = null;
 		gone.art = null;
 		redrawn.art = fakeArt();

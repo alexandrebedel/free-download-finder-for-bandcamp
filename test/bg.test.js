@@ -12,7 +12,19 @@ const FILLER = "<p>rest of the page</p>".repeat(10_000); // ~230 KB
 
 const store = {};
 let listener;
+// What the worker sent to tabs: [tabId, message]. Tab 9 is gone.
+const toldTabs = [];
 globalThis.chrome = {
+	tabs: {
+		onRemoved: { addListener() {} },
+		sendMessage: async (tabId, message) => {
+			toldTabs.push([tabId, message]);
+			if (tabId === 9) {
+				throw new Error("Could not establish connection.");
+			}
+			return null;
+		},
+	},
 	storage: {
 		local: {
 			get: async (k) => (k === null ? { ...store } : { [k]: store[k] }),
@@ -246,4 +258,36 @@ test("a release page that fails to load is answered unknown", async () => {
 	assert.equal(returned, true);
 	assert.deepEqual(verdict, { kind: "unknown" });
 	assert.match(String(warned[0]?.[1]), /HTTP 500/);
+});
+
+test("tabs that asked about a rate-limited host are told how long it pauses", async () => {
+	toldTabs.length = 0;
+	const asker = (tabId, u) =>
+		new Promise((resolve) => {
+			listener(
+				{ type: "bff:verdict", url: u },
+				{ tab: { id: tabId } },
+				resolve,
+			);
+		});
+	await asker(9, on("told", "t0"));
+	rateLimitOnce.add(on("told", "t1"));
+	const verdict = await asker(2, on("told", "t1"));
+	assert.equal(verdict.kind, "free");
+	const told = toldTabs.filter(([, m]) => m.host === "told.bandcamp.com");
+	assert.deepEqual(told.map(([tabId, { type }]) => [tabId, type]).sort(), [
+		[2, "bff:paused"],
+		[9, "bff:paused"],
+	]);
+	const { ms } = told[0][1];
+	assert.ok(ms > 1500 && ms <= 2000, `paused for ${ms} ms`);
+
+	// Tab 9 didn't answer: it isn't told again.
+	toldTabs.length = 0;
+	rateLimitOnce.add(on("told", "t2"));
+	await asker(2, on("told", "t2"));
+	assert.deepEqual(
+		toldTabs.map(([tabId]) => tabId),
+		[2],
+	);
 });

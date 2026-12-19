@@ -19,6 +19,19 @@ const MAX_PAUSE_MS = 30_000;
 const KEEPALIVE_MS = 20_000;
 
 const hosts = new Map();
+const pauseListeners = [];
+
+// `listener(host, ms)` runs when a host starts a pause, or when a
+// Retry-After makes the current one longer.
+export function onPause(listener) {
+	pauseListeners.push(listener);
+}
+
+function announcePause(host, until) {
+	for (const listener of pauseListeners) {
+		listener(host, until - Date.now());
+	}
+}
 
 function stateOf(host) {
 	let state = hosts.get(host);
@@ -99,7 +112,10 @@ export function rateLimited(host, retryAfterS) {
 	const retryAfterMs = (retryAfterS || 0) * 1000;
 	// Requests already in flight come back 429 together: one pause for them.
 	if (now < state.pausedUntil) {
-		state.pausedUntil = Math.max(state.pausedUntil, now + retryAfterMs);
+		if (now + retryAfterMs > state.pausedUntil) {
+			state.pausedUntil = now + retryAfterMs;
+			announcePause(host, state.pausedUntil);
+		}
 		return;
 	}
 	state.strikes++;
@@ -111,4 +127,5 @@ export function rateLimited(host, retryAfterS) {
 		Math.max(FIRST_PAUSE_MS * 2 ** (state.strikes - 1), retryAfterMs),
 	);
 	state.pausedUntil = now + pause;
+	announcePause(host, state.pausedUntil);
 }

@@ -47,17 +47,29 @@ test("store screenshots are 1280x800 PNGs without alpha", () => {
 	}
 });
 
-test("every image the README shows exists", () => {
-	const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-	const paths = [
-		...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g),
-		...readme.matchAll(/<img[^>]*src="([^"]+)"/g),
-	]
-		.map((m) => m[1])
-		.filter((path) => !/^https?:/.test(path));
-	assert.ok(paths.length >= 4, `found ${paths.length} images`);
-	for (const path of paths) {
-		assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), path);
+test("every image the README and the docs show exists", () => {
+	const pages = [
+		"README.md",
+		...readdirSync(new URL("../docs/", import.meta.url))
+			.filter((name) => name.endsWith(".md"))
+			.map((name) => `docs/${name}`),
+	];
+	const images = pages.flatMap((page) => {
+		const text = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+		return [
+			...text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g),
+			...text.matchAll(/<img[^>]*src="([^"]+)"/g),
+		]
+			.map((m) => m[1])
+			.filter((path) => !/^https?:/.test(path))
+			.map((path) => [
+				page,
+				new URL(path, new URL(`../${page}`, import.meta.url)),
+			]);
+	});
+	assert.ok(images.length >= 4, `found ${images.length} images`);
+	for (const [page, url] of images) {
+		assert.ok(existsSync(url), `${page}: ${url.pathname}`);
 	}
 });
 

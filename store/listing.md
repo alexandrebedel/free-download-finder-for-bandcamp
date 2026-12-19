@@ -13,7 +13,7 @@ See which releases you can download for free on Bandcamp label and artist pages,
 Bandcamp only shows a release's price on its own page. Free Download Finder for Bandcamp checks the releases of the label or artist page you're on, in the background, and marks the free ones right on the grid.
 
 WHAT YOU GET
-• A green band on every free cover, saying how it's free: "name your price" (enter 0 at checkout), "with email" (Bandcamp asks for an email address), or "2 of 5 tracks" on paid releases that give some tracks away.
+• A band on every free cover, in the label's own colours, saying how it's free: "name your price" (enter 0 at checkout), "with email" (Bandcamp asks for an email address), or "2 of 5 tracks" on paid releases that give some tracks away.
 • A list of the page's free releases above the grid, in page order, with how much of the grid has been checked.
 • "Free only": one click hides the releases known to be paid.
 • The number of free releases on the toolbar icon.

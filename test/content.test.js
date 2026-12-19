@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { verdictCopy } from "../js/content/band.js";
 import {
 	insertionIndex,
+	pauseText,
 	statusText,
 	summaryText,
 } from "../js/content/free-list.js";
@@ -104,6 +105,15 @@ test("free list wording", () => {
 		"waiting for Bandcamp · 40 of 400 checked",
 	);
 	assert.equal(statusText({ found: 79, checked: 79, waiting: false }), "");
+	// The pause has its own line; the head keeps the count.
+	assert.equal(
+		statusText({ found: 400, checked: 40, waiting: true, pausedFor: 11_200 }),
+		"40 of 400 checked",
+	);
+	assert.equal(
+		pauseText(11_200),
+		"Rate limited by Bandcamp. Resuming in 12 s.",
+	);
 });
 
 test("grid size counts the tiles Bandcamp hasn't rendered yet", () => {

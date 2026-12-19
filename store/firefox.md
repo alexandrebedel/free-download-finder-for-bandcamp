@@ -33,7 +33,7 @@ The add-on ID is `free-download-finder-for-bandcamp@alexandrebedel` (in `scripts
 | Category | Photos, Music & Videos |
 | Support email | Optional, leave empty to keep the address private |
 | Support website | `https://github.com/alexandrebedel/free-download-finder-for-bandcamp/issues` |
-| License | ISC License (as in `package.json`) |
+| License | MIT License (as in [LICENSE](../LICENSE) and `package.json`) |
 | Privacy policy | Tick it and paste [PRIVACY.md](../PRIVACY.md) |
 
 **Notes to reviewers**: paste [firefox-reviewers.txt](firefox-reviewers.txt). The release workflow sends the same file with each new version, so keep it up to date.
@@ -49,6 +49,6 @@ After the submission, in **Edit Product Page**:
 
 ## New versions
 
-The release workflow uploads the Firefox zip, with the notes to reviewers and a link to the GitHub release as release notes (README, [Publishing a version](../README.md#publishing-a-version)). Users get the update automatically once it's approved.
+The release workflow uploads the Firefox zip, with the notes to reviewers and a link to the GitHub release as release notes ([Publishing a version](../docs/development.md#publishing-a-version)). Users get the update automatically once it's approved.
 
 By hand, if needed: take the Firefox zip from the version's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases) and upload it from the add-on's page (**Upload New Version**). The workflow leaves a version that's already there alone.
