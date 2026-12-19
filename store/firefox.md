@@ -33,7 +33,7 @@ The add-on ID is `free-download-finder-for-bandcamp@alexandrebedel` (in `scripts
 | Category | Photos, Music & Videos |
 | Support email | Optional, leave empty to keep the address private |
 | Support website | `https://github.com/alexandrebedel/free-download-finder-for-bandcamp/issues` |
-| License | ISC License (as in `package.json`) |
+| License | MIT License (as in [LICENSE](../LICENSE) and `package.json`) |
 | Privacy policy | Tick it and paste [PRIVACY.md](../PRIVACY.md) |
 
 **Notes to reviewers**: paste [firefox-reviewers.txt](firefox-reviewers.txt). The release workflow sends the same file with each new version, so keep it up to date.

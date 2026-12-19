@@ -20,7 +20,7 @@
 		"preversion": "node scripts/version.js preflight && npm test && npm run lint",
 		"version": "node scripts/version.js sync && git add manifest.json"
 	},
-	"license": "ISC",
+	"license": "MIT",
 	"devDependencies": {
 		"@biomejs/biome": "^2.1.4",
 		"chrome-types": "^0.1.287"

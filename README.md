@@ -47,4 +47,6 @@ It asks for `storage` (those answers) and access to `*.bandcamp.com`. Details in
 | [Privacy policy](PRIVACY.md) | What the extension reads, stores and shares |
 | [Development](docs/development.md) | Scripts, how it works, project layout, store screenshots, publishing a version |
 
-Not affiliated with Bandcamp.
+## License
+
+[MIT](LICENSE). Not affiliated with Bandcamp.
