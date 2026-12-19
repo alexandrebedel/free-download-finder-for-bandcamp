@@ -49,6 +49,6 @@ After the submission, in **Edit Product Page**:
 
 ## New versions
 
-The release workflow uploads the Firefox zip, with the notes to reviewers and a link to the GitHub release as release notes (README, [Publishing a version](../README.md#publishing-a-version)). Users get the update automatically once it's approved.
+The release workflow uploads the Firefox zip, with the notes to reviewers and a link to the GitHub release as release notes ([Publishing a version](../docs/development.md#publishing-a-version)). Users get the update automatically once it's approved.
 
 By hand, if needed: take the Firefox zip from the version's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases) and upload it from the add-on's page (**Upload New Version**). The workflow leaves a version that's already there alone.
