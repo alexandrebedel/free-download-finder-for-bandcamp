@@ -2,8 +2,10 @@
 // It lists the free releases found so far in page order, whatever order
 // they're found in, shows how much of the grid is checked, and offers "Check
 // the other N" (on big labels only what's on screen is checked by default)
-// and a "Free only" view of the grid.
+// and a "Free only" view of the grid. It wears the label's colours when the
+// page has a theme it can read.
 
+import { readLabelColors } from "./theme.js";
 import { describeTile, inPageOrder } from "./tiles.js";
 
 // Where `item` goes in `sorted` to keep it ordered: before the first entry
@@ -143,6 +145,13 @@ export function createFreeList(grid, { onCheckAll }) {
 	function build() {
 		strip = el("section", "bff-list");
 		strip.setAttribute("aria-label", "Free releases on this page");
+		const colors = readLabelColors();
+		if (colors) {
+			for (const [name, value] of Object.entries(colors)) {
+				strip.style.setProperty(`--bff-label-${name}`, value);
+			}
+			strip.classList.add("bff-list--label");
+		}
 
 		summary = el("span", "bff-list__summary");
 		status = el("span", "bff-list__status");
