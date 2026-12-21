@@ -21,7 +21,7 @@ const DWELL_MS = 300;
 // minutes to be answered).
 const CHECK_ALL_WINDOW = 8;
 
-// onFound(count) when tiles are seen, onStart(tile) when one is sent,
+// onFound(count) when tiles are seen, onStart(tile, url) when one is sent,
 // onResult(tile, url, verdict) when it's answered.
 export function scanGrid(grid, { onFound, onStart, onResult }) {
 	const known = new WeakSet();
@@ -46,7 +46,7 @@ export function scanGrid(grid, { onFound, onStart, onResult }) {
 			// Only covers on screen animate their scan line.
 			tile.classList.add("bff-near");
 		}
-		onStart(tile);
+		onStart(tile, url);
 
 		const verdict = (await send({ type: "bff:verdict", url, urgent })) ?? {
 			kind: "unknown",

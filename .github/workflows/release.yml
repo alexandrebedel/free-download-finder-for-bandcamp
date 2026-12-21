@@ -1,8 +1,8 @@
 # Publishes the extension to the Chrome Web Store and addons.mozilla.org, and
 # its zips to a GitHub release, when a version tag is pushed (npm run release
 # -- minor, then git push --atomic --follow-tags). The one-time setup (Google
-# Cloud, Developer Dashboard, Mozilla API key, GitHub variables) is in the
-# README, under "Publishing a version".
+# Cloud, Developer Dashboard, Mozilla API key, GitHub variables) is in
+# docs/development.md, under "Publishing a version".
 name: Release
 
 on:
@@ -40,7 +40,7 @@ jobs:
       - name: Check the setup
         if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' || vars.GCP_SERVICE_ACCOUNT == ''
         run: |
-          echo "::error::Set the GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT variables (README, Publishing a version)."
+          echo "::error::Set the GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT variables (docs/development.md, Publishing a version)."
           exit 1
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

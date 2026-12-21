@@ -2,7 +2,8 @@
 // It lists the free releases found so far in page order, whatever order
 // they're found in, shows how much of the grid is checked, and offers "Check
 // the other N" (on big labels only what's on screen is checked by default)
-// and a "Free only" view of the grid.
+// and a "Free only" view of the grid. It wears the label's colours when the
+// page has a theme main.js can read.
 
 import { describeTile, inPageOrder } from "./tiles.js";
 
@@ -115,9 +116,10 @@ export function summaryText({ free, partial, unchecked }) {
 	return unchecked > 0 ? "none found yet" : "none on this page";
 }
 
-export function statusText({ found, checked, waiting }) {
+export function statusText({ found, checked, waiting, pausedFor = 0 }) {
 	const parts = [];
-	if (waiting) {
+	// During a pause, the notice under the head row says why.
+	if (waiting && !(pausedFor > 0)) {
 		parts.push("waiting for Bandcamp");
 	}
 	if (checked < found) {
@@ -126,14 +128,26 @@ export function statusText({ found, checked, waiting }) {
 	return parts.join(" · ");
 }
 
+// The line under the head row while Bandcamp rate-limits the check.
+export function pauseText(pausedFor) {
+	return `Rate limited by Bandcamp. Resuming in ${Math.ceil(pausedFor / 1000)} s.`;
+}
+
 // `onCheckAll` runs when "Check the other N" is clicked.
 export function createFreeList(grid, { onCheckAll }) {
 	// Kept in page order: { tile, li, kind }.
 	const entries = [];
-	let scan = { found: 0, started: 0, checked: 0, waiting: false };
+	let scan = {
+		found: 0,
+		started: 0,
+		checked: 0,
+		waiting: false,
+		pausedFor: 0,
+	};
 	let strip = null;
 	let summary;
 	let status;
+	let notice;
 	let checkAll;
 	let freeOnly;
 	let bar;
@@ -154,6 +168,9 @@ export function createFreeList(grid, { onCheckAll }) {
 		const head = el("div", "bff-list__head");
 		head.append(el("span", "bff-list__tag", "Free"), summary, status, actions);
 
+		notice = el("p", "bff-list__notice");
+		notice.hidden = true;
+
 		row = el("ul", "bff-list__items");
 		scrollSideways(row);
 
@@ -162,12 +179,12 @@ export function createFreeList(grid, { onCheckAll }) {
 		bar.setAttribute("aria-label", "Releases checked");
 		bar.setAttribute("aria-valuemin", "0");
 
-		strip.append(head, row, bar);
+		strip.append(head, notice, row, bar);
 		grid.before(strip);
 	}
 
 	function render() {
-		const { found, started, checked, waiting } = scan;
+		const { found, started, checked, waiting, pausedFor } = scan;
 		const free = entries.filter((e) => e.kind === "free").length;
 		const unsent = found - started;
 		summary.textContent = summaryText({
@@ -175,7 +192,9 @@ export function createFreeList(grid, { onCheckAll }) {
 			partial: entries.length - free,
 			unchecked: found - checked,
 		});
-		status.textContent = statusText({ found, checked, waiting });
+		status.textContent = statusText({ found, checked, waiting, pausedFor });
+		notice.hidden = !(pausedFor > 0);
+		notice.textContent = notice.hidden ? "" : pauseText(pausedFor);
 
 		checkAll.hidden = unsent === 0;
 		checkAll.textContent = `Check the other ${unsent}`;
@@ -196,9 +215,14 @@ export function createFreeList(grid, { onCheckAll }) {
 	// Verdicts can land by the dozen in one go (cached ones): draw once per
 	// frame. The strip shows up with the first free release, or right away
 	// when part of the grid is left unchecked, so "Check the other N" is
-	// there to click.
+	// there to click, or when Bandcamp rate-limits the check, to say so.
 	function scheduleRender() {
-		if (!strip && entries.length === 0 && scan.found === scan.started) {
+		if (
+			!strip &&
+			entries.length === 0 &&
+			scan.found === scan.started &&
+			!(scan.pausedFor > 0)
+		) {
 			return;
 		}
 		if (!strip) {

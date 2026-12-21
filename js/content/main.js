@@ -6,6 +6,7 @@ import { addBand, verdictCopy } from "./band.js";
 import { createFreeList } from "./free-list.js";
 import { send } from "./messages.js";
 import { scanGrid } from "./scan.js";
+import { readLabelColors, wearLabelColors } from "./theme.js";
 import { findGrid, gridSize, releaseId } from "./tiles.js";
 
 // Up to this many releases, the whole grid is checked right away; above it,
@@ -18,9 +19,21 @@ const STALL_MS = 8_000;
 const grid = findGrid();
 
 if (grid) {
+	// The bands and the strip take the label's colours. The strip goes right
+	// before the grid, so the grid's parent holds both.
+	const colors = readLabelColors();
+	if (colors) {
+		wearLabelColors(grid.parentElement, colors);
+	}
+
 	// Counted and listed by release, not by tile.
 	const listed = new Set();
 	const free = new Set();
+	// Hosts of the releases asked about: the worker says when one of them is
+	// rate-limited by Bandcamp, until `pausedUntil`.
+	const hosts = new Set();
+	let pausedUntil = 0;
+	let pauseTimer;
 	let found = 0;
 	let started = 0;
 	let checked = 0;
@@ -37,9 +50,34 @@ if (grid) {
 
 	function update() {
 		if (ready) {
-			freeList.progress({ found, started, checked, waiting });
+			// A pause only holds up this page while some of its checks are out.
+			const pausedFor =
+				started > checked ? Math.max(0, pausedUntil - Date.now()) : 0;
+			freeList.progress({ found, started, checked, waiting, pausedFor });
 		}
 	}
+
+	// Counts the pause down, once a second, until it's over.
+	function tickPause() {
+		clearTimeout(pauseTimer);
+		update();
+		const left = pausedUntil - Date.now();
+		if (left > 0) {
+			pauseTimer = setTimeout(tickPause, Math.min(1000, left));
+		}
+	}
+
+	// From js/bg.js: a host this tab asked about is paused for `ms`.
+	chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+		if (msg?.type === "bff:paused") {
+			if (hosts.has(msg.host) && started > checked && msg.ms > 0) {
+				pausedUntil = Math.max(pausedUntil, Date.now() + msg.ms);
+				tickPause();
+			}
+			sendResponse(null);
+		}
+		return false;
+	});
 
 	function watchForStall() {
 		clearTimeout(stallTimer);
@@ -57,7 +95,12 @@ if (grid) {
 			update();
 		},
 
-		onStart() {
+		onStart(_tile, url) {
+			// No URL when Bandcamp redrew the tile without its link: the worker
+			// answers "unknown" for it.
+			if (url) {
+				hosts.add(new URL(url).host);
+			}
 			started++;
 			if (started - checked === 1) {
 				watchForStall();
