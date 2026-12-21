@@ -72,6 +72,10 @@ Store screenshots are taken by hand, because Bandcamp blocks automated browsers.
 sh scripts/store-shot.sh ~/Downloads/capture.png 2-bands-on-covers.png
 ```
 
+## Continuous integration
+
+Every pull request and every push to `master` runs the tests, the lint and `npm run zip` on GitHub Actions ([`ci.yml`](../.github/workflows/ci.yml)), and checks that `package.json` and `manifest.json` have the same version.
+
 ## Publishing a version
 
 A version tag publishes the extension. On `v1.2.0`, the [Release workflow](../.github/workflows/release.yml) checks that the tag matches `manifest.json` and is on `master`, runs the tests and the lint, builds the Chrome and Firefox zips with `npm run zip`, uploads them to the Chrome Web Store and [addons.mozilla.org](https://addons.mozilla.org/en-US/developers/), and submits them for review. It also creates the tag's [GitHub release](https://github.com/alexandrebedel/free-download-finder-for-bandcamp/releases), with both zips and their hashes:
